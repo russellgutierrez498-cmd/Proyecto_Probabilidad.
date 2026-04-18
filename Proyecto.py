@@ -12,7 +12,7 @@ genai.configure(api_key=st.secrets["GEMINI_API_KEY"])
 model = genai.GenerativeModel('models/gemini-1.5-flash')
 st.set_page_config(page_title="StatWise - Proyecto Probabilidad", layout="wide")
 
-# --- 2. FUNCIONES DE APOYO ---
+#  2. FUNCIONES DE APOYO
 
 def realizar_prueba_z(df, variable):
     st.divider()
@@ -69,3 +69,32 @@ def realizar_prueba_z(df, variable):
     
     fig.add_vline(x=z_calc, line_dash="dash", line_color="green", annotation_text=f"Z_calc: {z_calc:.2f}")
     st.plotly_chart(fig, use_container_width=True)
+     # IA
+    st.subheader("🤖 Análisis Gemini IA")
+    if st.button("Generar Informe"):
+        prompt = f"Profesor de estadística analizando Prueba Z: H0={mu_0}, H1={tipo_test}, Z={z_calc:.4f}, p={p_value:.4f}, n={n}, alpha={alpha}. ¿Se rechaza H0? Explica detalladamente."
+        with st.spinner("Pensando..."):
+            response = model.generate_content(prompt)
+            st.markdown(response.text)
+
+# 3. CUERPO PRINCIPAL
+st.title("📊 StatWise: Analizador Estadístico Pro")
+
+# Barra Lateral: Carga
+st.sidebar.header("Módulo 1: Carga")
+fuente = st.sidebar.radio("Fuente", ["Subir CSV", "Sintético"])
+
+if fuente == "Subir CSV":
+    archivo = st.sidebar.file_uploader("Archivo CSV", type=["csv"])
+    if archivo:
+        df_final = pd.read_csv(archivo)
+    else: df_final = None
+else:
+    n_s = st.sidebar.slider("N muestras", 100, 1000, 500)
+    df_final = pd.DataFrame({'Variable_A': np.random.normal(50, 10, n_s)})
+
+if df_final is not None:
+    # Módulo 2: Selección
+    st.sidebar.header("Módulo 2: Selección")
+    col_num = df_final.select_dtypes(include=[np.number]).columns.tolist()
+    var_sel = st.sidebar.selectbox("Variable a analizar", col_num)
