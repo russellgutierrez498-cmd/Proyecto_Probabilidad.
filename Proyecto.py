@@ -47,3 +47,25 @@ def realizar_prueba_z(df, variable):
         z_crit_inf, z_crit_sup = None, stats.norm.ppf(1 - alpha)
         p_value = 1 - stats.norm.cdf(z_calc)
         decision_auto = "Rechazar H0" if z_calc > z_crit_sup else "No Rechazar H0"
+
+         # Resultados y Gráfico
+    res1, res2, res3 = st.columns(3)
+    res1.metric("Z Calculado", f"{z_calc:.4f}")
+    res2.metric("P-Value", f"{p_value:.4f}")
+    res3.metric("Decisión", decision_auto)
+
+    # Gráfico de Región Crítica
+    x = np.linspace(-4, 4, 500)
+    y = stats.norm.pdf(x, 0, 1)
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(x=x, y=y, mode='lines', name='Normal', line=dict(color='blue')))
+    
+    if z_crit_inf:
+        x_c = x[x <= z_crit_inf]
+        fig.add_trace(go.Scatter(x=list(x_c)+[x_c[-1], x_c[0]], y=list(stats.norm.pdf(x_c, 0, 1))+[0,0], fill='toself', fillcolor='rgba(255,0,0,0.3)', name='Rechazo'))
+    if z_crit_sup:
+        x_c = x[x >= z_crit_sup]
+        fig.add_trace(go.Scatter(x=list(x_c)+[x_c[-1], x_c[0]], y=list(stats.norm.pdf(x_c, 0, 1))+[0,0], fill='toself', fillcolor='rgba(255,0,0,0.3)', name='Rechazo'))
+    
+    fig.add_vline(x=z_calc, line_dash="dash", line_color="green", annotation_text=f"Z_calc: {z_calc:.2f}")
+    st.plotly_chart(fig, use_container_width=True)
