@@ -98,3 +98,29 @@ if df_final is not None:
     st.sidebar.header("Módulo 2: Selección")
     col_num = df_final.select_dtypes(include=[np.number]).columns.tolist()
     var_sel = st.sidebar.selectbox("Variable a analizar", col_num)
+
+# Módulo 3: Visualización
+    tab_dist, tab_prueba = st.tabs(["📈 Distribución", "🧪 Prueba de Hipótesis"])
+    
+    with tab_dist:
+        st.header(f"Análisis de {var_sel}")
+        c_v1, c_v2 = st.columns(2)
+        with c_v1:
+            # Histograma + KDE
+            fig_d = ff.create_distplot([df_final[var_sel].dropna()], [var_sel], show_rug=False)
+            st.plotly_chart(fig_d, use_container_width=True)
+        with c_v2:
+            # Boxplot
+            fig_b = px.box(df_final, y=var_sel, points="all", title="Boxplot (Outliers)")
+            st.plotly_chart(fig_b, use_container_width=True)
+
+ # Respuestas automáticas
+        st.subheader("Diagnóstico Visual")
+        skew = df_final[var_sel].skew()
+        st.write(f"**¿Sesgo?**: {'Sí' if abs(skew) > 0.5 else 'No'} (Valor: {skew:.2f})")
+        st.write(f"**¿Normal?**: {'Probablemente' if abs(skew) < 0.5 else 'Poco probable'}")
+
+    with tab_prueba:
+        realizar_prueba_z(df_final, var_sel)
+else:
+    st.info("👈 Comienza cargando o generando datos en la barra lateral.")
